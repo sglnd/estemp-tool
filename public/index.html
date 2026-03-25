@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ESTempTool</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Elasticsearch Template Control</p>
+          <h1>ESTempTool Web Console</h1>
+          <p class="hero-copy">
+            在浏览器里配置 ES 连接、同步 template、查看历史版本，并把某个历史版本直接回退替换到当前模板。
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="save-settings-button" class="primary">保存配置</button>
+          <button id="sync-button" class="secondary">立即同步</button>
+        </div>
+      </header>
+
+      <section class="status-strip">
+        <article class="status-card">
+          <span class="status-label">连接状态</span>
+          <strong id="connection-pill" class="status-value">未检测</strong>
+        </article>
+        <article class="status-card">
+          <span class="status-label">同步周期</span>
+          <strong id="schedule-label" class="status-value">未设置</strong>
+        </article>
+        <article class="status-card">
+          <span class="status-label">上次同步</span>
+          <strong id="last-sync-at" class="status-value">暂无记录</strong>
+        </article>
+        <article class="status-card">
+          <span class="status-label">下次自动同步</span>
+          <strong id="next-sync-at" class="status-value">未启用</strong>
+        </article>
+      </section>
+
+      <main class="grid-layout">
+        <section class="panel panel-form">
+          <div class="section-title">
+            <h2>ES 连接配置</h2>
+            <span class="pill">Runtime Config</span>
+          </div>
+
+          <form id="settings-form" class="settings-form">
+            <label>
+              ES 地址
+              <input id="es-base-url" name="esBaseUrl" placeholder="http://localhost:9200" required />
+            </label>
+            <label>
+              API Key
+              <input id="es-api-key" name="esApiKey" placeholder="可选" />
+            </label>
+            <label>
+              用户名
+              <input id="es-username" name="esUsername" placeholder="可选" />
+            </label>
+            <label>
+              密码
+              <input id="es-password" name="esPassword" type="password" placeholder="可选" />
+            </label>
+            <label class="checkbox-row">
+              <input id="auto-sync-enabled" name="autoSyncEnabled" type="checkbox" />
+              <span>启用自动同步</span>
+            </label>
+            <label>
+              自动同步分钟数
+              <input id="auto-sync-minutes" name="autoSyncMinutes" type="number" min="0" placeholder="测试环境可填 5" />
+            </label>
+            <label>
+              自动同步小时数
+              <input id="auto-sync-hours" name="autoSyncHours" type="number" min="1" placeholder="不填默认 24" />
+            </label>
+          </form>
+
+          <div class="hint-box">
+            <strong>提示</strong>
+            <p>如果你本地 ES 已关闭认证，通常只需要填写 `http://localhost:9200`。</p>
+          </div>
+          <div id="status-message" class="status-message"></div>
+        </section>
+
+        <section class="panel panel-list">
+          <div class="section-title">
+            <h2>Template 列表</h2>
+            <span id="template-count" class="muted">0 个</span>
+          </div>
+          <label class="search-field">
+            <span class="search-label">筛选 template</span>
+            <input id="template-filter" type="search" placeholder="输入名称关键字，例如 order / logs / metrics" />
+          </label>
+          <div id="template-list" class="template-list"></div>
+        </section>
+
+        <section class="panel panel-detail">
+          <div class="section-title">
+            <div>
+              <h2 id="detail-title">选择一个 template</h2>
+              <p id="detail-meta" class="muted">同步后会在这里展示历史版本</p>
+            </div>
+          </div>
+
+          <div id="empty-state" class="empty-state">
+            <p>先保存 ES 配置并同步，然后点击左侧 template 查看历史版本。</p>
+          </div>
+
+          <div id="detail-content" class="detail-content hidden">
+            <div class="version-layout">
+              <div>
+                <h3>历史版本</h3>
+                <div id="version-list" class="version-list"></div>
+              </div>
+
+              <div>
+                <h3>版本内容</h3>
+                <div id="content-empty-state" class="empty-state">
+                  <p>点击左侧某个历史版本后，再在这里查看它的内容。</p>
+                </div>
+
+                <article id="selected-version-card" class="content-card hidden">
+                  <div class="content-header">
+                    <div>
+                      <h4>选中版本</h4>
+                      <p id="selected-version-meta" class="muted"></p>
+                    </div>
+                    <button id="rollback-button" class="danger" disabled>回退为这个版本</button>
+                  </div>
+                  <section class="diff-summary">
+                    <div class="diff-summary-header">
+                      <h4>与当前版本差异</h4>
+                      <span id="diff-count" class="pill">0 项</span>
+                    </div>
+                    <div id="diff-empty-state" class="muted">当前版本与选中版本内容一致。</div>
+                    <div id="diff-list" class="diff-list"></div>
+                  </section>
+                  <details class="json-details">
+                    <summary>查看选中版本原始 JSON</summary>
+                    <pre id="selected-content" class="json-viewer"></pre>
+                  </details>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

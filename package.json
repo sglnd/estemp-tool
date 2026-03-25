@@ -1,0 +1,11 @@
+{
+  "name": "ESTempTool",
+  "version": "0.1.0",
+  "description": "Elasticsearch template versioning, diff tracking, and rollback service.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  }
+}
