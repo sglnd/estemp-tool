@@ -121,6 +121,17 @@ docker run -d \
 - `-v /opt/estemp-tool/data:/app/data`：把本地数据目录映射出来，保证配置、历史版本和审计日志不会因为容器重建而丢失
 - `--restart unless-stopped`：机器重启后自动拉起容器
 
+如果你更喜欢 `docker compose`，也可以直接使用项目里的生产配置文件：
+
+```bash
+mkdir -p /opt/estemp-tool/data
+docker compose -f docker-compose-prod.yml up -d
+```
+
+对应文件：
+
+- `docker-compose-prod.yml`
+
 ### 4. 启动后访问
 
 浏览器打开：

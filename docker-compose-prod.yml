@@ -1,0 +1,19 @@
+services:
+  estemp-tool:
+    image: estemp-tool:0.1.0
+    container_name: estemp-tool
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    environment:
+      PORT: "3100"
+      HOST: "0.0.0.0"
+      DATA_DIR: /app/data
+    volumes:
+      - /opt/estemp-tool/data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3100/health').then((res) => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
