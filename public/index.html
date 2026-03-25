@@ -139,16 +139,27 @@
                     <div id="diff-empty-state" class="muted">当前版本与选中版本内容一致。</div>
                     <div id="diff-list" class="diff-list"></div>
                   </section>
-                  <details class="json-details">
-                    <summary>查看选中版本原始 JSON</summary>
-                    <pre id="selected-content" class="json-viewer"></pre>
-                  </details>
+                  <button id="open-json-modal-button" class="secondary secondary-ghost">查看选中版本原始 JSON</button>
                 </article>
               </div>
             </div>
           </div>
         </section>
       </main>
+    </div>
+
+    <div id="json-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+      <div class="modal-backdrop" data-close-json-modal="true"></div>
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2 id="json-modal-title">选中版本原始 JSON</h2>
+            <p id="json-modal-meta" class="muted"></p>
+          </div>
+          <button id="close-json-modal-button" class="modal-close" aria-label="关闭">关闭</button>
+        </div>
+        <pre id="selected-content" class="json-viewer modal-json-viewer"></pre>
+      </div>
     </div>
 
     <script type="module" src="/app.js"></script>

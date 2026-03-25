@@ -23,6 +23,10 @@ const diffCount = document.querySelector("#diff-count");
 const diffEmptyState = document.querySelector("#diff-empty-state");
 const diffList = document.querySelector("#diff-list");
 const statusMessage = document.querySelector("#status-message");
+const openJsonModalButton = document.querySelector("#open-json-modal-button");
+const closeJsonModalButton = document.querySelector("#close-json-modal-button");
+const jsonModal = document.querySelector("#json-modal");
+const jsonModalMeta = document.querySelector("#json-modal-meta");
 const connectionPill = document.querySelector("#connection-pill");
 const scheduleLabel = document.querySelector("#schedule-label");
 const lastSyncAt = document.querySelector("#last-sync-at");
@@ -61,6 +65,16 @@ function formatTime(value, fallback) {
   }
 
   return new Date(value).toLocaleString();
+}
+
+function openJsonModal() {
+  jsonModal.classList.remove("hidden");
+  document.body.classList.add("modal-open");
+}
+
+function closeJsonModal() {
+  jsonModal.classList.add("hidden");
+  document.body.classList.remove("modal-open");
 }
 
 function formatValue(value) {
@@ -233,12 +247,17 @@ function renderTemplateDetail() {
     contentEmptyState.classList.add("hidden");
     selectedVersionCard.classList.remove("hidden");
     selectedVersionMeta.textContent = `${selectedVersion.id} · ${new Date(selectedVersion.createdAt).toLocaleString()}`;
+    jsonModalMeta.textContent = `${template.name} · ${selectedVersion.id}`;
     selectedContent.textContent = prettyJson(selectedVersion.content);
+    openJsonModalButton.disabled = false;
   } else {
     contentEmptyState.classList.remove("hidden");
     selectedVersionCard.classList.add("hidden");
     selectedVersionMeta.textContent = "";
+    jsonModalMeta.textContent = "";
     selectedContent.textContent = "";
+    openJsonModalButton.disabled = true;
+    closeJsonModal();
   }
 
   renderDiffs(currentVersion, selectedVersion);
@@ -414,6 +433,28 @@ syncButton.addEventListener("click", async () => {
 
 templateFilter.addEventListener("input", () => {
   renderTemplateList();
+});
+
+openJsonModalButton.addEventListener("click", () => {
+  if (!openJsonModalButton.disabled) {
+    openJsonModal();
+  }
+});
+
+closeJsonModalButton.addEventListener("click", () => {
+  closeJsonModal();
+});
+
+jsonModal.addEventListener("click", (event) => {
+  if (event.target.dataset.closeJsonModal === "true") {
+    closeJsonModal();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !jsonModal.classList.contains("hidden")) {
+    closeJsonModal();
+  }
 });
 
 rollbackButton.addEventListener("click", async () => {
